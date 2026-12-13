@@ -1,14 +1,442 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#14130f">
   <title>websit</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ff505f'/%3E%3Ctext x='16' y='23' font-family='Helvetica,Arial,sans-serif' font-size='19' fill='%2314130f' text-anchor='middle'%3Ek%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #14130f;
+      --fg: #f2eee3;
+      --muted: #9a9384;
+      --line: #302c24;
+      --accent: #ff505f;
+      --menu: #1b1915;
+      --sans: "IBM Plex Sans Arabic", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *,
+    *::before,
+    *::after { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
+
+    html { background: var(--bg); }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      font-size: 17px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .page {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 0 clamp(20px, 5vw, 56px);
+    }
+
+    /* ---------- top bar ---------- */
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-block: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .mark {
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--fg);
+    }
+
+    .mark span { color: var(--muted); }
+
+    .lang { position: relative; }
+
+    .lang-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-width: 140px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--fg);
+      font: 500 13px/1.2 var(--mono);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .lang-btn:hover { border-color: #4a453a; }
+
+    .lang-btn:focus-visible {
+      outline: 2px solid var(--fg);
+      outline-offset: 2px;
+    }
+
+    .lang-btn .chev {
+      width: 10px;
+      height: 6px;
+      flex: none;
+      color: var(--muted);
+      transition: transform 0.18s ease;
+    }
+
+    .lang-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+    [dir="rtl"] .lang-btn { font-family: var(--sans); }
+
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      inset-inline-end: 0;
+      z-index: 20;
+      min-width: 100%;
+      margin: 0;
+      padding: 4px;
+      list-style: none;
+      background: var(--menu);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.85);
+    }
+
+    .lang-menu li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 9px 10px;
+      font: 500 13px/1.2 var(--mono);
+      color: var(--fg);
+      white-space: nowrap;
+      cursor: pointer;
+      border-radius: 1px;
+    }
+
+    .lang-menu li[lang="ar"] { font-family: var(--sans); }
+
+    .lang-menu li:hover,
+    .lang-menu li:focus { background: #26231c; outline: none; }
+
+    .lang-menu li[aria-selected="true"] { color: var(--accent); }
+
+    .lang-menu li[aria-selected="true"]::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      flex: none;
+      background: currentColor;
+    }
+
+    /* ---------- content ---------- */
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding-block: clamp(56px, 13vh, 120px);
+    }
+
+    .sheet { width: 100%; max-width: 640px; }
+
+    [dir="rtl"] .sheet { margin-inline-start: auto; }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 28px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .eyebrow::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(3.2rem, 13vw, 7rem);
+      font-weight: 500;
+      line-height: 0.94;
+      letter-spacing: -0.045em;
+    }
+
+    h1 .emoji {
+      font-size: 0.3em;
+      letter-spacing: 0;
+      vertical-align: 0.9em;
+      margin-inline-start: 0.12em;
+    }
+
+    [dir="rtl"] h1 {
+      letter-spacing: 0;
+      line-height: 1.15;
+      font-weight: 600;
+    }
+
+    .lede {
+      margin: 30px 0 0;
+      max-width: 34ch;
+      font-size: clamp(1.05rem, 2.6vw, 1.28rem);
+      line-height: 1.62;
+      color: #c9c3b4;
+    }
+
+    .face {
+      margin: 26px 0 0;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 42px;
+      padding: 15px 22px;
+      border-radius: 2px;
+      background: var(--accent);
+      color: var(--bg);
+      font-size: 0.98rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .cta .arrow {
+      font-family: var(--mono);
+      transition: transform 0.18s ease;
+    }
+
+    [dir="rtl"] .cta .arrow { transform: scaleX(-1); }
+
+    .cta:hover { background: var(--fg); }
+
+    .cta:hover .arrow { transform: translateX(3px); }
+
+    [dir="rtl"] .cta:hover .arrow { transform: scaleX(-1) translateX(3px); }
+
+    .cta:focus-visible {
+      outline: 2px solid var(--fg);
+      outline-offset: 3px;
+    }
+
+    /* ---------- footer ---------- */
+
+    .foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px 24px;
+      padding-block: 20px 28px;
+      border-top: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .foot a {
+      color: var(--fg);
+      text-decoration: none;
+      border-bottom: 1px solid var(--line);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .foot a:hover,
+    .foot a:focus-visible {
+      color: var(--accent);
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    @media (max-width: 520px) {
+      .eyebrow { margin-bottom: 22px; }
+      .cta { width: 100%; justify-content: space-between; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after { transition: none !important; }
+    }
+  </style>
 </head>
 <body>
-<h1>websit 🍪🍫😎🤓👍</h1>
-<h1>This is certainly a website, I just don't know what to put here.</h1>
-<h1>😳</h1>
-<h3>Made with <a href="https://github.com/paintdev/Sulphur">Sulphur</a></h3>
-<p><a href="https://kizzy-june.github.io/SulphurThingy"><button>Check out this garbage!</button></a></p>
+  <div class="page">
+    <header class="top">
+      <span class="mark">kizzy-june<span>.github.io</span></span>
+      <div class="lang">
+        <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langMenu" aria-label="Language / اللغة">
+          <span id="langLabel">English</span>
+          <svg class="chev" viewBox="0 0 10 6" aria-hidden="true" focusable="false">
+            <path d="M1 1L5 5L9 1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <ul class="lang-menu" id="langMenu" role="listbox" aria-label="Language / اللغة" hidden>
+          <li role="option" tabindex="-1" data-lang="en" lang="en" aria-selected="true">English</li>
+          <li role="option" tabindex="-1" data-lang="ar" lang="ar" aria-selected="false">العربية</li>
+        </ul>
+      </div>
+    </header>
+
+    <main>
+      <section class="sheet" data-page="en" lang="en" dir="ltr">
+        <p class="eyebrow">Index</p>
+        <h1>websit<span class="emoji">🍪🍫</span></h1>
+        <p class="lede">This is certainly a website, I just don't know what to put here.</p>
+        <p class="face" aria-hidden="true">😳</p>
+        <a class="cta" href="https://kizzy-june.github.io/SulphurThingy">
+          Check out this garbage!
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </section>
+
+      <section class="sheet" data-page="ar" lang="ar" dir="rtl" hidden>
+        <p class="eyebrow">الرئيسية</p>
+        <h1>موقع<span class="emoji">🍪🍫</span></h1>
+        <p class="lede">هذا موقع، أكيد. بس ما أدري وش أحط فيه.</p>
+        <p class="face" aria-hidden="true">😳</p>
+        <a class="cta" href="https://kizzy-june.github.io/SulphurThingy">
+          شوف هالخربطة!
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>
+        <span data-page="en">Made with <a href="https://github.com/paintdev/Sulphur">Sulphur</a></span>
+        <span data-page="ar" hidden>سويته بـ <a href="https://github.com/paintdev/Sulphur">Sulphur</a></span>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('langBtn');
+      var menu = document.getElementById('langMenu');
+      var label = document.getElementById('langLabel');
+      var options = Array.prototype.slice.call(menu.querySelectorAll('[data-lang]'));
+      var blocks = document.querySelectorAll('[data-page]');
+      var titles = { en: 'websit', ar: 'موقع' };
+      var names = { en: 'English', ar: 'العربية' };
+
+      function apply(lang) {
+        var arabic = lang === 'ar';
+        document.documentElement.lang = lang;
+        document.documentElement.dir = arabic ? 'rtl' : 'ltr';
+        document.title = titles[lang];
+        label.textContent = names[lang];
+
+        for (var i = 0; i < blocks.length; i++) {
+          blocks[i].hidden = blocks[i].getAttribute('data-page') !== lang;
+        }
+
+        options.forEach(function (option) {
+          option.setAttribute('aria-selected', option.getAttribute('data-lang') === lang ? 'true' : 'false');
+        });
+      }
+
+      function open() {
+        menu.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+        var current = menu.querySelector('[aria-selected="true"]') || options[0];
+        current.focus();
+      }
+
+      function close(refocus) {
+        if (menu.hidden) return;
+        menu.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+        if (refocus) btn.focus();
+      }
+
+      function choose(lang) {
+        apply(lang);
+        try { localStorage.setItem('lang', lang); } catch (e) {}
+        close(true);
+      }
+
+      btn.addEventListener('click', function () {
+        if (menu.hidden) { open(); } else { close(true); }
+      });
+
+      btn.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          open();
+        }
+      });
+
+      menu.addEventListener('click', function (event) {
+        var item = event.target.closest('[data-lang]');
+        if (item) choose(item.getAttribute('data-lang'));
+      });
+
+      menu.addEventListener('keydown', function (event) {
+        var index = options.indexOf(document.activeElement);
+
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          options[(index + 1) % options.length].focus();
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          options[(index - 1 + options.length) % options.length].focus();
+        } else if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          if (index > -1) choose(options[index].getAttribute('data-lang'));
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          close(true);
+        } else if (event.key === 'Tab') {
+          close(false);
+        }
+      });
+
+      document.addEventListener('click', function (event) {
+        if (!menu.hidden && !event.target.closest('.lang')) close(false);
+      });
+
+      var saved = null;
+      try { saved = localStorage.getItem('lang'); } catch (e) {}
+      var initial = saved === 'ar' || saved === 'en'
+        ? saved
+        : ((navigator.language || 'en').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en');
+
+      apply(initial);
+    })();
+  </script>
 </body>
 </html>
