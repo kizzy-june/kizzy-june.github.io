@@ -1,2 +1,2 @@
 # kizzy-june.github.io
-websit
+proudly made by codebuffer in 10 minutes best website
